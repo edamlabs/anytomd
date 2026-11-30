@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+
+- Tests: the vision failure cases raise `openai.ContentFilterFinishReasonError()` instead of
+  `APIConnectionError(request=None)`. openai 3.60.0 redacts sensitive headers off `APIError.request`, so passing no
+  request now fails with `AttributeError`. No change to the shipped API.
+
 ## [1.4.3] — 2026-11-10
 
 ### Changed

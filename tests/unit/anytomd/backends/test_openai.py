@@ -63,7 +63,7 @@ async def test_openai_describe_silent_answer_is_empty(events) -> None:
 
 
 async def test_openai_describe_failure_is_a_description_error(events) -> None:
-    completions = FakeCompletions(error=openai.APIConnectionError(request=None))  # ty: ignore[invalid-argument-type]
+    completions = FakeCompletions(error=openai.ContentFilterFinishReasonError())
     backend = OpenaiBackend(SPEC, client=fake_client(completions, events), aclient=fake_client(completions, events))
     with pytest.raises(DescriptionError, match="vision-1"):
         backend.describe(b"raw", "image/png")
@@ -76,7 +76,7 @@ async def test_openai_adescribe(events) -> None:
 
 
 async def test_openai_adescribe_failure(events) -> None:
-    completions = FakeAsyncCompletions(error=openai.APIConnectionError(request=None))  # ty: ignore[invalid-argument-type]
+    completions = FakeAsyncCompletions(error=openai.ContentFilterFinishReasonError())
     backend = OpenaiBackend(SPEC, client=fake_client(completions, events), aclient=fake_client(completions, events))
     with pytest.raises(DescriptionError):
         await backend.adescribe(b"raw", "image/png")
