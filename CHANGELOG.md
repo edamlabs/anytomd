@@ -4,6 +4,8 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-11-30
+
 ### Fixed
 
 - Tests: the vision failure cases raise `openai.ContentFilterFinishReasonError()` instead of
