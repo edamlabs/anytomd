@@ -266,7 +266,7 @@ Used by:
 
 - [codepage 0.1.3](https://github.com/hsivonen/codepage)
 - [encode_unicode 1.0.0](https://github.com/tormol/encode_unicode)
-- [encoding_rs 0.8.42](https://github.com/hsivonen/encoding_rs)
+- [encoding_rs 0.8.44](https://github.com/hsivonen/encoding_rs)
 - [multiversion-macros 0.8.1](https://github.com/calebzulawski/multiversion)
 - [multiversion-macros 0.9.2](https://github.com/calebzulawski/multiversion)
 - [multiversion 0.8.1](https://github.com/calebzulawski/multiversion)
@@ -278,8 +278,8 @@ Used by:
 - [static_assertions 1.1.0](https://github.com/nvzqz/static-assertions-rs)
 - [target-features 0.1.6](https://github.com/calebzulawski/target-features)
 - [tinyvec 1.13.3](https://github.com/Lokathor/tinyvec)
-- [ureq-proto 0.6.4](https://github.com/algesten/ureq-proto)
-- [zeroize 1.9.1](https://github.com/RustCrypto/utils)
+- [ureq-proto 0.7.1](https://github.com/algesten/ureq-proto)
+- [zeroize 1.9.2](https://github.com/RustCrypto/utils)
 - [zeroize_derive 1.5.0](https://github.com/RustCrypto/utils)
 
 ```text
@@ -1834,8 +1834,8 @@ Used by:
 
 Used by:
 
-- [zerocopy-derive 0.8.64](https://github.com/google/zerocopy)
-- [zerocopy 0.8.64](https://github.com/google/zerocopy)
+- [zerocopy-derive 0.8.66](https://github.com/google/zerocopy)
+- [zerocopy 0.8.66](https://github.com/google/zerocopy)
 
 ```text
                                  Apache License
@@ -2475,8 +2475,8 @@ Used by:
 - [imgref 1.12.3](https://github.com/kornelski/imgref)
 - [spm_precompiled 0.1.4](https://github.com/huggingface/spm_precompiled)
 - [tokenizers 0.23.2](https://github.com/huggingface/tokenizers)
-- [ureq 3.4.2](https://github.com/algesten/ureq)
-- [zune-core 0.5.3](https://github.com/etemesi254/zune-image)
+- [ureq 3.5.2](https://github.com/algesten/ureq)
+- [zune-core 0.5.4](https://github.com/etemesi254/zune-image)
 - [zune-jpeg 0.5.15](https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg)
 
 ```text
@@ -2688,10 +2688,10 @@ Used by:
 
 Used by:
 
-- [clap 4.6.7](https://github.com/clap-rs/clap)
-- [clap_builder 4.6.7](https://github.com/clap-rs/clap)
-- [clap_derive 4.6.7](https://github.com/clap-rs/clap)
-- [clap_lex 1.1.1](https://github.com/clap-rs/clap)
+- [clap 4.6.10](https://github.com/clap-rs/clap)
+- [clap_builder 4.6.10](https://github.com/clap-rs/clap)
+- [clap_derive 4.6.9](https://github.com/clap-rs/clap)
+- [clap_lex 1.1.2](https://github.com/clap-rs/clap)
 
 ```text
                                  Apache License
@@ -3120,7 +3120,7 @@ Used by:
 - [anstyle-wincon 3.0.11](https://github.com/rust-cli/anstyle.git)
 - [anstyle 1.0.14](https://github.com/rust-cli/anstyle.git)
 - [colorchoice 1.0.5](https://github.com/rust-cli/anstyle.git)
-- [crc32fast 1.5.2](https://github.com/srijs/rust-crc32fast)
+- [crc32fast 1.5.6](https://github.com/srijs/rust-crc32fast)
 - [derive_builder 0.20.2](https://github.com/colin-kiegel/rust-derive-builder)
 - [derive_builder_core 0.20.2](https://github.com/colin-kiegel/rust-derive-builder)
 - [derive_builder_macro 0.20.2](https://github.com/colin-kiegel/rust-derive-builder)
@@ -4822,7 +4822,7 @@ limitations under the License.
 
 Used by:
 
-- [rustls-pki-types 1.15.1](https://github.com/rustls/pki-types)
+- [rustls-pki-types 1.16.0](https://github.com/rustls/pki-types)
 
 ```text
                               Apache License
@@ -5456,34 +5456,34 @@ limitations under the License.
 
 Used by:
 
-- [ahash 0.8.13](https://github.com/tkaitchuck/ahash)
+- [ahash 0.8.15](https://github.com/tkaitchuck/ahash)
 - [aligned 0.4.3](https://github.com/rust-embedded-community/aligned)
-- [arrayvec 0.7.8](https://github.com/bluss/arrayvec)
+- [arrayvec 0.7.9](https://github.com/bluss/arrayvec)
 - [as-slice 0.2.1](https://github.com/japaric/as-slice)
 - [base64 0.13.1](https://github.com/marshallpierce/rust-base64)
 - [base64 0.22.1](https://github.com/marshallpierce/rust-base64)
 - [base64 0.23.1](https://github.com/marshallpierce/rust-base64)
 - [bitflags 2.13.2](https://github.com/bitflags/bitflags)
 - [bitstream-io 4.10.0](https://github.com/tuffy/bitstream-io)
-- [bumpalo 3.20.3](https://github.com/fitzgen/bumpalo)
+- [bumpalo 3.20.4](https://github.com/fitzgen/bumpalo)
 - [cfg-if 1.0.5](https://github.com/rust-lang/cfg-if)
 - [crossbeam-deque 0.8.8](https://github.com/crossbeam-rs/crossbeam)
 - [crossbeam-epoch 0.9.21](https://github.com/crossbeam-rs/crossbeam)
 - [crossbeam-utils 0.8.23](https://github.com/crossbeam-rs/crossbeam)
 - [either 1.19.0](https://github.com/rayon-rs/either)
 - [equivalent 1.0.3](https://github.com/indexmap-rs/equivalent)
-- [flate2 1.1.10](https://github.com/rust-lang/flate2-rs)
+- [flate2 1.1.11](https://github.com/rust-lang/flate2-rs)
 - [fnv 1.0.7](https://github.com/servo/rust-fnv)
 - [futf 0.1.5](https://github.com/servo/futf)
 - [getopts 0.2.24](https://github.com/rust-lang/getopts)
-- [hashbrown 0.17.1](https://github.com/rust-lang/hashbrown)
+- [hashbrown 0.17.2](https://github.com/rust-lang/hashbrown)
 - [heck 0.5.0](https://github.com/withoutboats/heck)
 - [html5ever 0.29.1](https://github.com/servo/html5ever)
 - [httparse 1.10.1](https://github.com/seanmonstar/httparse)
 - [indexmap 2.14.2](https://github.com/indexmap-rs/indexmap)
 - [itertools 0.14.0](https://github.com/rust-itertools/itertools)
 - [lock_api 0.4.14](https://github.com/Amanieu/parking_lot)
-- [log 0.4.34](https://github.com/rust-lang/log)
+- [log 0.4.35](https://github.com/rust-lang/log)
 - [markup5ever 0.14.1](https://github.com/servo/html5ever)
 - [matrixmultiply 0.3.11](https://github.com/bluss/matrixmultiply/)
 - [ndarray 0.17.2](https://github.com/rust-ndarray/ndarray)
@@ -5512,7 +5512,7 @@ Used by:
 - [rustls 0.23.46](https://github.com/rustls/rustls)
 - [scopeguard 1.2.0](https://github.com/bluss/scopeguard)
 - [servo_arc 0.4.3](https://github.com/servo/stylo)
-- [smallvec 1.16.3](https://github.com/servo/rust-smallvec)
+- [smallvec 1.16.6](https://github.com/smallvec/smallvec)
 - [stable_deref_trait 1.2.1](https://github.com/storyyeller/stable_deref_trait)
 - [string_cache 0.8.9](https://github.com/servo/string-cache)
 - [tendril 0.4.3](https://github.com/servo/tendril)
@@ -5522,7 +5522,7 @@ Used by:
 - [unicode-normalization 0.1.26](https://github.com/unicode-rs/unicode-normalization)
 - [unicode-properties 0.1.5](https://github.com/unicode-rs/unicode-properties)
 - [unicode-segmentation 1.13.3](https://github.com/unicode-rs/unicode-segmentation)
-- [unicode-width 0.2.2](https://github.com/unicode-rs/unicode-width)
+- [unicode-width 0.2.3](https://github.com/unicode-rs/unicode-width)
 
 ```text
                               Apache License
@@ -7067,7 +7067,7 @@ Used by:
 - [ab_glyph 0.2.32](https://github.com/alexheretic/ab-glyph)
 - [ab_glyph_rasterizer 0.1.10](https://github.com/alexheretic/ab-glyph)
 - [anyhow 1.0.105](https://github.com/dtolnay/anyhow)
-- [constant_time_eq 0.6.1](https://codeberg.org/cesarb/constant_time_eq)
+- [constant_time_eq 0.6.2](https://codeberg.org/cesarb/constant_time_eq)
 - [daachorse 3.0.3](https://github.com/daac-tools/daachorse)
 - [dary_heap 0.3.9](https://github.com/hanmertens/dary_heap)
 - [dtoa 1.0.11](https://github.com/dtolnay/dtoa)
@@ -7077,8 +7077,8 @@ Used by:
 - [ident_case 1.0.1](https://github.com/TedDriggs/ident_case)
 - [image-webp 0.2.4](https://github.com/image-rs/image-webp)
 - [image 0.25.10](https://github.com/image-rs/image)
-- [itoa 1.0.18](https://github.com/dtolnay/itoa)
-- [libc 0.2.190](https://github.com/rust-lang/libc)
+- [itoa 1.0.19](https://github.com/dtolnay/itoa)
+- [libc 0.2.191](https://github.com/rust-lang/libc)
 - [mac 0.1.1](https://github.com/reem/rust-mac.git)
 - [match_token 0.1.0](https://github.com/servo/html5ever)
 - [miniz_oxide 0.8.9](https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide)
@@ -7091,7 +7091,7 @@ Used by:
 - [paste 1.0.15](https://github.com/dtolnay/paste)
 - [pastey 0.1.1](https://github.com/as1100k/pastey)
 - [pastey 0.2.3](https://github.com/as1100k/pastey)
-- [pin-project-lite 0.2.17](https://github.com/taiki-e/pin-project-lite)
+- [pin-project-lite 0.2.18](https://github.com/taiki-e/pin-project-lite)
 - [portable-atomic 1.15.0](https://github.com/taiki-e/portable-atomic)
 - [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2)
 - [profiling-procmacros 1.0.18](https://github.com/aclysma/profiling)
@@ -7113,10 +7113,10 @@ Used by:
 - [serde_json 1.0.154](https://github.com/serde-rs/json)
 - [simdutf8 0.1.5](https://github.com/rusticstuff/simdutf8)
 - [syn 2.0.119](https://github.com/dtolnay/syn)
-- [syn 3.0.9](https://github.com/dtolnay/syn)
+- [syn 3.0.10](https://github.com/dtolnay/syn)
 - [thiserror-impl 2.0.21](https://github.com/dtolnay/thiserror)
 - [thiserror 2.0.21](https://github.com/dtolnay/thiserror)
-- [typed-path 0.12.3](https://github.com/chipsenkbeil/typed-path)
+- [typed-path 0.12.4](https://github.com/chipsenkbeil/typed-path)
 - [typed-path 0.13.0](https://github.com/chipsenkbeil/typed-path)
 - [unicode-ident 1.0.27](https://github.com/dtolnay/unicode-ident)
 - [utf-8 0.7.6](https://github.com/SimonSapin/rust-utf8)
@@ -7616,7 +7616,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Used by:
 
-- [encoding_rs 0.8.42](https://github.com/hsivonen/encoding_rs)
+- [encoding_rs 0.8.44](https://github.com/hsivonen/encoding_rs)
 
 ```text
 // Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
@@ -7854,7 +7854,7 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 
 Used by:
 
-- [encoding_rs 0.8.42](https://github.com/hsivonen/encoding_rs)
+- [encoding_rs 0.8.44](https://github.com/hsivonen/encoding_rs)
 
 ```text
 Copyright © WHATWG (Apple, Google, Mozilla, Microsoft).
@@ -7923,7 +7923,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [webpki-roots 1.0.11](https://github.com/rustls/webpki-roots)
+- [webpki-roots 1.0.12](https://github.com/rustls/webpki-roots)
 
 ```text
 # Community Data License Agreement - Permissive - Version 2.0
@@ -8592,7 +8592,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Used by:
 
-- [rustls-webpki 0.103.16](https://github.com/rustls/webpki)
+- [rustls-webpki 0.103.17](https://github.com/rustls/webpki)
 
 ```text
 Except as otherwise noted, this project is licensed under the following
@@ -8784,7 +8784,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 
-- [bytes 1.12.1](https://github.com/tokio-rs/bytes)
+- [bytes 1.12.2](https://github.com/tokio-rs/bytes)
 
 ```text
 Copyright (c) 2018 Carl Lerche
@@ -9318,7 +9318,7 @@ SOFTWARE.
 Used by:
 
 - [libm 0.2.16](https://github.com/rust-lang/compiler-builtins)
-- [simd_helpers 0.1.0](https://github.com/lu-zero/simd_helpers)
+- [simd_helpers 0.1.1](https://github.com/lu-zero/simd_helpers)
 
 ```text
 MIT License
@@ -9443,7 +9443,7 @@ Used by:
 
 - [tracing-core 0.1.36](https://github.com/tokio-rs/tracing)
 - [zip 8.6.0](https://github.com/zip-rs/zip2)
-- [zip 9.8.2](https://github.com/zip-rs/zip2)
+- [zip 9.9.0](https://github.com/zip-rs/zip2)
 
 ```text
 The MIT License (MIT)
@@ -11097,7 +11097,7 @@ authorization of the copyright holder.
 
 Used by:
 
-- [zlib-rs 0.6.8](https://github.com/trifectatechfoundation/zlib-rs)
+- [zlib-rs 0.6.9](https://github.com/trifectatechfoundation/zlib-rs)
 
 ```text
 (C) 2024 Trifecta Tech Foundation 
