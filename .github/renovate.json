@@ -4,6 +4,9 @@
     "config:recommended",
     ":dependencyDashboard"
   ],
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
   "enabledManagers": [
     "cargo",
     "custom.regex",
@@ -148,8 +151,6 @@
       "automerge": true
     }
   ],
-  "platformAutomerge": true,
-  "automergeType": "pr",
   "customManagers": [
     {
       "description": "The agent's CLI pin, the default of QWEN_CLI_VERSION in the maintenance workflow.",
