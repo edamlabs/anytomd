@@ -49,7 +49,7 @@ lint = [
     "tach>=0.35.3",
     "validate-pyproject[all]>=0.27",
     "zizmor>=1.33.1",
-    "e-law[python]>=0.5.7",
+    "e-law[python]>=0.5.8",
 ]
 test = [
     "pytest>=9.2.0",
