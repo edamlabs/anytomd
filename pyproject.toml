@@ -49,6 +49,7 @@ lint = [
     "tach>=0.35.3",
     "validate-pyproject[all]>=0.27",
     "zizmor>=1.33.1",
+    "e-law[python]>=0.5.7",
 ]
 test = [
     "pytest>=9.2.0",
@@ -152,3 +153,7 @@ fail_under = 100
 show_missing = true
 skip_covered = false
 exclude_also = ["if TYPE_CHECKING:", "@overload"]
+
+[tool.law]
+catalog = ["eager", "rust/eager"]
+roots = ["src", "tests", "tools"]

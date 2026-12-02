@@ -1,4 +1,4 @@
-.PHONY: models build build-release test lint format types arch check cargo-fmt clean dist stress samples samples-real integration suite publish docs serve cov licenses apidiff fidelity
+.PHONY: law models build build-release test lint format types arch check cargo-fmt clean dist stress samples samples-real integration suite publish docs serve cov licenses apidiff fidelity
 
 build: models     ## compile native extension into the venv (debug)
 	uv run maturin develop
@@ -42,7 +42,10 @@ types:            ## ty static type check
 arch:             ## tach import contracts
 	uv run tach check
 
-check: lint types arch build test ## full gate
+law:              ## e-law structure and doctrine gate
+	uv run law check
+
+check: lint types arch law build test ## full gate
 
 cov:              ## Rust line coverage driven by the Python suite (gate: 90%)
 	tools/coverage.sh 90
