@@ -11,7 +11,7 @@ VERBS = ["convert", "detect", "describe"]
 
 
 @pytest.mark.parametrize("verb", VERBS, ids=VERBS)
-async def test_package_every_verb_has_its_async_twin(verb) -> None:
+async def test_package_every_verb_has_its_async_twin(verb: str) -> None:
     sync, async_ = getattr(ad, verb), getattr(ad, f"a{verb}")
     assert not inspect.iscoroutinefunction(sync)
     assert inspect.iscoroutinefunction(async_)

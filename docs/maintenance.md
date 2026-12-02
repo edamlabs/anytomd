@@ -24,8 +24,8 @@ Every file the system may change, who changes it and with which tool. Anything n
 | **Lockfiles** | `Cargo.lock`, `uv.lock` | Renovate, `sync.yml` | cargo, uv | With every pin change; monthly lock file maintenance |
 | **Changelog: engine line** | `CHANGELOG.md` → `## [Unreleased]` | `sync.yml` | awk | The engine version changes |
 | **Third-party licenses** | `THIRD_PARTY_LICENSES.md` | `sync.yml` | cargo-about | Any Rust dependency changes |
-| **Binding code** | `crates/native/src/lib.rs`, `src/anytomd/` (infra, logic, backends) | `maintenance.yml` agent | Qwen Code, cargo, maturin | CI red, or engine API grew |
-| **Python surface** | `src/anytomd/logic/api.py`, `src/anytomd/__init__.py`, `src/anytomd/_native.pyi` | `maintenance.yml` agent | Qwen Code | Something new is exposed |
+| **Binding code** | `crates/native/src/lib.rs`, `src/anytomd/` (models, ports, providers, engines, logic, api) | `maintenance.yml` agent | Qwen Code, cargo, maturin | CI red, or engine API grew |
+| **Python surface** | `src/anytomd/api/verbs.py`, `src/anytomd/__init__.py`, `src/anytomd/_native.pyi` | `maintenance.yml` agent | Qwen Code | Something new is exposed |
 | **Tests** | `tests/` | `maintenance.yml` agent | Qwen Code, pytest | Every change the agent makes |
 | **Docs** | `docs/` (Zensical) except the `docs/fidelity.json` baseline, `README.md` | `maintenance.yml` agent | Qwen Code, zensical | Something new is exposed |
 | **Changelog: binding lines** | `CHANGELOG.md` → `## [Unreleased]` | `maintenance.yml` agent | Qwen Code | Every user-visible change |

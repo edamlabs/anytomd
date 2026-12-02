@@ -14,7 +14,7 @@ CHILDREN = [
 
 
 @pytest.mark.parametrize("error", CHILDREN, ids=[e.__name__ for e in CHILDREN])
-async def test_errors_root(error) -> None:
+async def test_errors_root(error: type[ad.ConversionError]) -> None:
     assert issubclass(error, ad.ConversionError)
 
 

@@ -4,11 +4,11 @@ Every test here loads real engines; none touches the network on purpose: oar mod
 and the one offline proof (P-15) runs inside a network-isolated `unshare` namespace when the machine allows it.
 """
 
+import asyncio
 import io
 import json
 import os
 import shutil
-import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -22,9 +22,10 @@ from PIL import Image
 
 import anytomd as ad
 from anytomd import _native
-from anytomd.backends.base import Recognizer
-from anytomd.backends.registry import BackendRegistry
-from anytomd.infra.specs import OcrSpec
+from anytomd.engines.registry import RegistryEngine
+from anytomd.models.shared.specs import OcrSpec
+from anytomd.ports.providers.document import RecognizerPort
+from tests.conftest import PathOf, Spawn
 
 pytestmark = [pytest.mark.ocr, pytest.mark.timeout(300)]
 
@@ -35,30 +36,30 @@ _PANIC = "PanicException"
 oar_required = pytest.mark.skipif(not _native.OCR, reason="this wheel carries no Rust OCR engine (Intel macOS)")
 
 
-def _engine(spec: OcrSpec) -> Recognizer:
+def _engine(spec: OcrSpec) -> RecognizerPort:
     """The recognizer a spec asks for: an absent engine is a broken environment, so it fails instead of narrowing."""
-    recognizer = BackendRegistry().recognizer(spec)
+    recognizer = RegistryEngine().recognizer(spec)
     assert recognizer is not None
     return recognizer
 
 
 @pytest.fixture(scope="module")
-def tesseract() -> Recognizer:
+def tesseract() -> RecognizerPort:
     return _engine(OcrSpec(backend="tesseract", language="eng"))
 
 
 @pytest.fixture(scope="module")
-def oar_engine() -> Recognizer:
+def oar_engine() -> RecognizerPort:
     return _engine(OcrSpec(backend="oar", threads=1))
 
 
 @pytest.fixture(scope="module")
-def c2(path_of) -> bytes:
+def c2(path_of: PathOf) -> bytes:
     return path_of("c2_sheet.jpg").read_bytes()
 
 
 @pytest.fixture(scope="module")
-def c3(path_of) -> bytes:
+def c3(path_of: PathOf) -> bytes:
     return path_of("c3_screenshot.png").read_bytes()
 
 
@@ -71,7 +72,7 @@ def bomb() -> bytes:
 
 
 @pytest.fixture(scope="module")
-def malformed(path_of, tmp_path_factory) -> list[bytes]:
+def malformed(path_of: PathOf, tmp_path_factory: pytest.TempPathFactory) -> list[bytes]:
     scratch = tmp_path_factory.mktemp("malformed")
     png_1x1, cmyk, gif, sixteen = scratch / "one.png", scratch / "cmyk.jpg", scratch / "anim.gif", scratch / "i16.png"
     Image.new("RGB", (1, 1)).save(png_1x1)
@@ -89,7 +90,7 @@ def malformed(path_of, tmp_path_factory) -> list[bytes]:
     ]
 
 
-def _survive(recognizer: Recognizer, payload: bytes) -> str:
+def _survive(recognizer: RecognizerPort, payload: bytes) -> str:
     """The text or the name of the typed error; a Rust panic or a foreign BaseException escapes and fails the run."""
     try:
         outcome = recognizer.recognize(payload)
@@ -105,13 +106,14 @@ def _survive(recognizer: Recognizer, payload: bytes) -> str:
 
 
 @oar_required
-def test_ocr_p10_oar_loads_small_models_from_disk(c2, monkeypatch) -> None:
-    if not (_MODELS / "pp-ocrv6_small_det.onnx").is_file():
-        pytest.skip("the PP-OCRv6 small models are not on disk")
+async def test_ocr_p10_oar_loads_small_models_from_disk(c2: bytes, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert (_MODELS / "pp-ocrv6_small_det.onnx").is_file(), (
+        "the PP-OCRv6 small models are not on disk: tools/get_oar_models.py"
+    )
     monkeypatch.setenv("ANYTOMD_OCR_MODEL_DIR", str(_MODELS))
-    BackendRegistry._common_oar.cache_clear()
+    RegistryEngine._common_oar.cache_clear()
     recognition = _engine(OcrSpec(backend="oar", size="small")).recognize(c2)
-    BackendRegistry._common_oar.cache_clear()
+    RegistryEngine._common_oar.cache_clear()
     assert recognition.warning is None
     assert recognition.text.strip()
 
@@ -121,7 +123,7 @@ def test_ocr_p10_oar_loads_small_models_from_disk(c2, monkeypatch) -> None:
 
 @oar_required
 @pytest.mark.parametrize("fixture", ["rows_fixture.png", "rows_fixture_tilted.png"])
-def test_ocr_p11_reading_order(path_of, fixture) -> None:
+async def test_ocr_p11_reading_order(path_of: PathOf, fixture: str) -> None:
     recognizer = _engine(OcrSpec(backend="oar", columns=True))
     text = recognizer.recognize(path_of(fixture).read_bytes()).text
     assert text.splitlines() == ["Nombre Ana", "Peso 70", "Ano 2024"]
@@ -131,7 +133,7 @@ def test_ocr_p11_reading_order(path_of, fixture) -> None:
 
 
 @pytest.mark.parametrize("engine", ["tesseract", "oar_engine"])
-def test_ocr_p12_engine_is_thread_safe(engine, request, c2) -> None:
+async def test_ocr_p12_engine_is_thread_safe(engine: str, request: pytest.FixtureRequest, c2: bytes) -> None:
     recognizer = request.getfixturevalue(engine)
     serial = recognizer.recognize(c2)
     with ThreadPoolExecutor(max_workers=32) as pool:
@@ -144,7 +146,7 @@ def test_ocr_p12_engine_is_thread_safe(engine, request, c2) -> None:
 
 
 @oar_required
-def test_ocr_p13_four_threads_beat_serial(oar_engine, c2) -> None:
+async def test_ocr_p13_four_threads_beat_serial(oar_engine: RecognizerPort, c2: bytes) -> None:
     rounds = [c2] * 8
     t0 = time.perf_counter()
     for image in rounds:
@@ -165,18 +167,18 @@ def _unshare() -> str | None:
     return shutil.which("unshare")
 
 
-def _isolated() -> list[str]:
+async def _isolated(spawn: Spawn) -> list[str]:
     if (tool := _unshare()) is None:
         return []
-    probe = subprocess.run([tool, "-rn", "true"], capture_output=True, check=False)  # noqa: S603
+    probe = await spawn([tool, "-rn", "true"], None)
     return [tool, "-rn"] if probe.returncode == 0 else []
 
 
-def test_ocr_p15_offline(path_of, tmp_path) -> None:
+async def test_ocr_p15_offline(path_of: PathOf, tmp_path: Path, spawn: Spawn) -> None:
     ### netns where the machine grants it, a refused proxy everywhere else: either way the HTTP stack of the child cannot reach GitHub.
     script = f"""
 import anytomd as ad
-from anytomd.infra.specs import OcrSpec
+from anytomd.models.shared.specs import OcrSpec
 
 blank = ad.convert({str(path_of("c2_sheet.jpg"))!r}, ocr=OcrSpec(backend="tesseract", language="ces", tessdata_path={str(tmp_path)!r}))
 assert any(w.code == "ocr_failed" for w in blank.warnings), blank.warnings
@@ -190,16 +192,14 @@ print("P-15 OK")
         "HTTPS_PROXY": "http://127.0.0.1:1",
         "ALL_PROXY": "http://127.0.0.1:1",
     }
-    result = subprocess.run(  # noqa: S603
-        [*_isolated(), sys.executable, "-c", script], capture_output=True, text=True, check=False, env=env
-    )
+    result = await spawn([*await _isolated(spawn), sys.executable, "-c", script], env)
     assert "P-15 OK" in result.stdout, result.stderr[-2000:]
 
 
 ##### P-14 · FIFTY SCANS THROUGH THE FALLBACK #####
 
 
-def test_ocr_p14_album50(path_of) -> None:
+async def test_ocr_p14_album50(path_of: PathOf) -> None:
     truth = json.loads(path_of("c8_album50.truth.json").read_text())
     t0 = time.perf_counter()
     document = ad.convert(path_of("c8_album50.docx"), format="docx", images=True)
@@ -216,7 +216,7 @@ def test_ocr_p14_album50(path_of) -> None:
 
 @pytest.mark.parametrize("engine", ["tesseract", "oar_engine"])
 @pytest.mark.parametrize("fixture", ["shot.png", "vector.svg", "scene.heic"])
-def test_ocr_p17_letterless(engine, request, fixture, path_of) -> None:
+async def test_ocr_p17_letterless(engine: str, request: pytest.FixtureRequest, fixture: str, path_of: PathOf) -> None:
     assert request.getfixturevalue(engine).recognize(path_of(fixture).read_bytes()).text == ""
 
 
@@ -224,13 +224,13 @@ def test_ocr_p17_letterless(engine, request, fixture, path_of) -> None:
 
 
 @pytest.mark.parametrize("engine", ["tesseract", "oar_engine"])
-def test_ocr_p18_malformed_inputs(engine, request, malformed) -> None:
+async def test_ocr_p18_malformed_inputs(engine: str, request: pytest.FixtureRequest, malformed: list[bytes]) -> None:
     recognizer = request.getfixturevalue(engine)
     for payload in malformed:
         _survive(recognizer, payload)
 
 
-def _peak_rss_kb(backend: str, payloads: list[Path]) -> int:
+async def _peak_rss_kb(spawn: Spawn, backend: str, payloads: list[Path]) -> int:
     """The peak RSS of one clean process fed the whole nasty set: what the 1.5 GB gate really means.
 
     VmHWM from /proc/self/status, not ru_maxrss: Linux does not reset the latter on execve, so a
@@ -239,10 +239,10 @@ def _peak_rss_kb(backend: str, payloads: list[Path]) -> int:
     paths = repr([str(path) for path in payloads])
     script = f"""
 from pathlib import Path
-from anytomd.backends.registry import BackendRegistry
-from anytomd.infra.specs import OcrSpec
+from anytomd.engines.registry import RegistryEngine
+from anytomd.models.shared.specs import OcrSpec
 
-recognizer = BackendRegistry().recognizer(OcrSpec(backend={backend!r}, language="eng"))
+recognizer = RegistryEngine().recognizer(OcrSpec(backend={backend!r}, language="eng"))
 assert recognizer is not None, "backend did not build"
 outcomes = []
 for path in {paths}:
@@ -259,20 +259,22 @@ for name, outcome in outcomes:
 peak = next(line.split()[1] for line in open("/proc/self/status") if line.startswith("VmHWM"))
 print("FINAL", peak)
 """
-    result = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=False)  # noqa: S603
+    result = await spawn([sys.executable, "-c", script], None)
     assert result.returncode == 0, result.stderr[-3000:]
     return int(result.stdout.rsplit("FINAL", 1)[1])
 
 
 @pytest.mark.parametrize("backend", ["tesseract", "oar"])
-def test_ocr_p18_clean_process_rss_under_1_5_gb(backend, malformed, tmp_path, bomb) -> None:
+async def test_ocr_p18_clean_process_rss_under_1_5_gb(
+    backend: str, malformed: list[bytes], tmp_path: Path, bomb: bytes, spawn: Spawn
+) -> None:
     payloads = [tmp_path / f"payload{index}.bin" for index, payload in enumerate(malformed)]
     for path, payload in zip(payloads, malformed, strict=True):
         path.write_bytes(payload)
     bomb_file = tmp_path / "bomb.jpg"
     bomb_file.write_bytes(bomb)
     payloads.append(bomb_file)
-    peak = _peak_rss_kb(backend, payloads)
+    peak = await _peak_rss_kb(spawn, backend, payloads)
     assert peak < 1_500_000, f"{backend} peaked at {peak // 1024} MB"
 
 
@@ -288,7 +290,7 @@ def _mutate(seed: int, c3: bytes) -> bytes:
 
 
 @oar_required
-def test_ocr_p19_fuzz(oar_engine, c3) -> None:
+async def test_ocr_p19_fuzz(oar_engine: RecognizerPort, c3: bytes) -> None:
     @settings(max_examples=40, deadline=None, suppress_health_check=list(HealthCheck))
     @given(st.one_of(st.binary(max_size=8192), st.integers(0, 2**32 - 1).map(lambda seed: _mutate(seed, c3))))
     def fuzz(payload: bytes) -> None:
@@ -302,26 +304,27 @@ def test_ocr_p19_fuzz(oar_engine, c3) -> None:
 
 @oar_required
 @pytest.mark.skipif(sys.platform != "linux", reason="ldd is Linux-only; the release matrix proves the rest")
-def test_ocr_p21_static_onnxruntime_and_size() -> None:
+async def test_ocr_p21_static_onnxruntime_and_size(spawn: Spawn) -> None:
     so = Path(_native.__file__)
     ldd = shutil.which("ldd")
     assert ldd is not None, "ldd is part of the Linux toolchain"
-    listed = subprocess.run([ldd, str(so)], capture_output=True, text=True, check=False)  # noqa: S603
+    listed = await spawn([ldd, str(so)], None)
     assert "onnxruntime" not in listed.stdout, listed.stdout
     ### Uncompressed extension: 56 MB measured 2026-11-24, a 34 MB wheel; the cap catches a model or runtime doubling.
-    assert so.stat().st_size <= 64 * 1024**2, f"{so} is {so.stat().st_size / 1024**2:.0f} MB"
+    size = (await asyncio.to_thread(so.stat)).st_size
+    assert size <= 64 * 1024**2, f"{so} is {size / 1024**2:.0f} MB"
 
 
 ##### P-22 · COLD START #####
 
 
 @oar_required
-def test_ocr_p22_cold_start(path_of) -> None:
+async def test_ocr_p22_cold_start(path_of: PathOf, spawn: Spawn) -> None:
     plain = """
 import sys, time
 t0 = time.perf_counter()
 import anytomd as ad
-from anytomd.infra.specs import OcrSpec
+from anytomd.models.shared.specs import OcrSpec
 
 ocr = OcrSpec(backend="oar", threads=1)
 document = ad.convert(sys.argv[1], ocr=ocr)
@@ -334,9 +337,7 @@ for _ in range(3):
 assert document.text.strip()
 print(f"COLD {cold:.0f} WARM {' '.join(f'{w:.0f}' for w in warm)}")
 """
-    result = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", plain, str(path_of("c2_sheet.jpg"))], capture_output=True, text=True, check=False
-    )
+    result = await spawn([sys.executable, "-c", plain, str(path_of("c2_sheet.jpg"))], None)
     assert result.returncode == 0, result.stderr[-2000:]
     words = result.stdout.split()
     assert words[0] == "COLD"

@@ -5,12 +5,15 @@ import io
 import threading
 import time
 import zipfile
+from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 import anytomd as ad
+from tests.conftest import FakeVision
 
 pytestmark = pytest.mark.stress
 
@@ -33,7 +36,7 @@ def huge_docx(uncompressed_bytes: int = 20 * 1024 * 1024) -> bytes:
     return buffer.getvalue()
 
 
-async def test_stress_threads_identical_results(tmp_path) -> None:
+async def test_stress_threads_identical_results(tmp_path: Path) -> None:
     target = tmp_path / "stress.csv"
     target.write_bytes(big_csv())
     baseline = ad.convert(target)
@@ -66,7 +69,7 @@ async def test_stress_gil_released() -> None:
     assert during > 10
 
 
-def run_in_threads(count: int, work, sink: list) -> None:
+def run_in_threads(count: int, work: Callable[[], object], sink: list) -> None:
     barrier = threading.Barrier(count)
 
     def runner():
@@ -96,7 +99,7 @@ async def test_stress_zip_bomb() -> None:
     assert caught.value.size > caught.value.limit
 
 
-async def test_stress_many_aconversions_share_the_loop(gallery_docx, fake_vision) -> None:
+async def test_stress_many_aconversions_share_the_loop(gallery_docx: bytes, fake_vision: FakeVision) -> None:
     start = time.perf_counter()
     documents = await asyncio.gather(*(ad.aconvert(gallery_docx, format="docx") for _ in range(16)))
     elapsed = time.perf_counter() - start
@@ -110,8 +113,8 @@ FUZZ_FORMATS = ["txt", "csv", "html", "json", "xml", "md"]
 @pytest.mark.parametrize("format", FUZZ_FORMATS, ids=FUZZ_FORMATS)
 @settings(max_examples=120, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 @given(payload=st.binary(max_size=4096))
-def test_stress_fuzz_never_crashes(payload, format) -> None:
-    ### hypothesis drives its own loop of examples, so this one test stays synchronous.
+async def test_stress_fuzz_never_crashes(payload: bytes, format: str) -> None:
+    ### hypothesis drives its examples inside the one coroutine pytest-asyncio awaits.
     try:
         document = ad.convert(payload, format=format)
     except ad.ConversionError:

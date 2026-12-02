@@ -1,15 +1,18 @@
 # Development
 
-A maturin project: the Rust crate at `crates/native` compiles to `anytomd._native`; the Python package follows the library triad — contracts inward, engines outward, use cases between.
+A maturin project: the Rust crate at `crates/native` compiles to `anytomd._native`; the Python package follows the house layers — models and ports inward, providers outward, the logic between, `api` the door that wires them.
 
 ```text
 crates/native/src/lib.rs     the engine bridge: conversion, detection, image hooks, asyncio, error mapping
 crates/oar/src/lib.rs        the OCR engine linked into the extension: PP-OCR through oar-ocr, ONNX Runtime
-src/anytomd/__init__.py      the public surface: re-exports logic/api and the infra types
-src/anytomd/infra/           contracts: errors, Document, DocumentWarning, specs, formats, routes
-src/anytomd/backends/        engines: native (anytomd-rs), liteparse (PDF, OCR), oar (Rust OCR), openai (vision), registry
-src/anytomd/logic/           use cases: api, conversion, detection, description, the image fallback, ocr_ready
-src/anytomd/config/          VisionSettings (ANYTOMD_VISION_*), OcrSettings (ANYTOMD_OCR_*)
+src/anytomd/__init__.py      the public surface: re-exports api.verbs and the contracts
+src/anytomd/models/          Document, DocumentWarning, specs (shared); formats and routes (logic); ProviderSpec
+src/anytomd/ports/           the capability ports a provider meets: document (convert, OCR, PDF), model (vision)
+src/anytomd/providers/       adapters: native (anytomd-rs), liteparse (PDF, OCR), oar (Rust OCR); drivers: openai (vision)
+src/anytomd/engines/         registry: resolves the optional providers by name when their extra is installed
+src/anytomd/logic/           use cases by category: conversion (and the image fallback), detection, description, readiness, sources
+src/anytomd/api/verbs.py     the composition root and the public verbs: convert, detect, describe, ocr_ready and their a-twins
+src/anytomd/infra/           errors, logger, config (VisionSettings ANYTOMD_VISION_*, OcrSettings ANYTOMD_OCR_*)
 tests/unit/anytomd/          mirror of src/anytomd/
 tests/stress                 threads, gather, ZIP bomb, hypothesis fuzzing
 tests/integration            real vision model (ANYTOMD_VISION_*); the OCR battery (`make ocr`) and its corpus
@@ -73,5 +76,5 @@ Automated → [Self-maintenance](maintenance.md). By hand:
 
 1. Bump the pinned crate in `Cargo.toml` (`anytomd = { version = "=X.Y.Z", … }`); `ENGINE_VERSION` follows from `Cargo.lock` at build time.
 2. `cargo update -p anytomd && uv lock && make licenses`.
-3. `make apidiff OLD=<previous> NEW=X.Y.Z` and the release notes: mirror new options, formats or warnings in `lib.rs`, `backends/native.py`, `logic/api.py`, tests and these docs.
+3. `make apidiff OLD=<previous> NEW=X.Y.Z` and the release notes: mirror new options, formats or warnings in `lib.rs`, `providers/adapters/document/convert/native.py`, `api/verbs.py`, tests and these docs.
 4. `make suite`.
