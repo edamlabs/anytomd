@@ -7,7 +7,7 @@ Declared `__init__` exception (tax-py-naming): the distribution's public surface
 from importlib.metadata import version
 
 from anytomd._native import ENGINE_VERSION
-from anytomd.infra.documents import Document
+from anytomd.api.verbs import aconvert, adescribe, adetect, convert, describe, detect, ocr_ready
 from anytomd.infra.errors import (
     ConversionError,
     DescriptionError,
@@ -16,9 +16,9 @@ from anytomd.infra.errors import (
     MissingExtraError,
     UnknownFormatError,
 )
-from anytomd.infra.specs import OcrSpec, VisionSpec
-from anytomd.infra.warnings import DocumentWarning
-from anytomd.logic.api import aconvert, adescribe, adetect, convert, describe, detect, ocr_ready
+from anytomd.models.shared.documents import Document
+from anytomd.models.shared.specs import OcrSpec, VisionSpec
+from anytomd.models.shared.warnings import DocumentWarning
 
 __version__ = version("anytomd")
 

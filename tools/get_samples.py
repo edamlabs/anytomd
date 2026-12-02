@@ -1,5 +1,6 @@
 """Download real-world sample documents (public repos and Wikimedia) for integration tests."""
 
+import http.client
 import sys
 import urllib.request
 from pathlib import Path
@@ -34,7 +35,7 @@ def main() -> int:
         try:
             with urllib.request.urlopen(request, timeout=60) as response:
                 payload = response.read()
-        except Exception as error:  # noqa: BLE001
+        except (OSError, http.client.HTTPException) as error:
             failures += 1
             sys.stdout.write(f"FAILED  {name}: {error}\n")
             continue

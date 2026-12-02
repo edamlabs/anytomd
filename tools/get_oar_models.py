@@ -10,6 +10,7 @@ downloads anything itself.
 
 import argparse
 import hashlib
+import http.client
 import sys
 import urllib.request
 from dataclasses import dataclass
@@ -88,7 +89,7 @@ def _main_fetch(name: str, model: Model) -> str:
     try:
         with urllib.request.urlopen(request, timeout=120) as response:
             payload = response.read()
-    except Exception as error:  # noqa: BLE001
+    except (OSError, http.client.HTTPException) as error:
         return f"FAILED  {name}: {error}"
     digest = hashlib.sha256(payload).hexdigest()
     if digest != model.sha256:

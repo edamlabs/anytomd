@@ -48,3 +48,9 @@ rev = "v8.30.1"
 hooks = [
     { id = "gitleaks" },
 ]
+
+[[repos]]
+repo = "local"
+hooks = [
+  { id = "law", name = "e-law", entry = "uv run law check --fast", language = "system", types_or = ["python", "rust"], pass_filenames = false },
+]

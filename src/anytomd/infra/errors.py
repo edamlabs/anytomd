@@ -1,6 +1,9 @@
 """Every failure anytomd raises, rooted in `ConversionError`; the native engine raises into this tree."""
 
 
+##### CORE #####
+
+
 class ConversionError(Exception):
     """A document could not be converted."""
 
@@ -28,3 +31,10 @@ class MalformedDocumentError(ConversionError):
 
 class DescriptionError(ConversionError):
     """`describe` has no vision model configured, or the provider failed."""
+
+
+##### LOGIC #####
+
+
+class KeepAltError(Exception):
+    """Raised into the engine so it keeps the author's alt text; its warning is filtered out afterwards."""

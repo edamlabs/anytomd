@@ -49,6 +49,7 @@ lint = [
     "tach>=0.35.3",
     "validate-pyproject[all]>=0.27",
     "zizmor>=1.33.1",
+    "e-law[python]>=0.5.7",
 ]
 test = [
     "pytest>=9.2.0",
@@ -142,6 +143,76 @@ markers = [
     "ocr: real-engine OCR battery, offline proofs and packaging (run via make ocr)",
 ]
 
+[[tool.law.exception]]
+rule = "ost.no-init"
+path = "src/anytomd/__init__.py"
+reason = "library: the public surface is the package, `import anytomd as ad`; re-exports and metadata only"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "banks.no-os-environ"
+path = "src/anytomd/infra/config/ocr.py"
+reason = "library without a composition root: from_env(environ) is the injectable config entry, and pydantic-settings ships only in the vlm extra"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "symbolon.strenum-not-literal"
+path = "src/anytomd/models/shared/specs.py"
+reason = "public kwargs and fields typed as Literal so callers pass plain strings, statically checked"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "symbolon.strenum-not-literal"
+path = "src/anytomd/models/shared/warnings.py"
+reason = "DocumentWarning.code is compared to plain strings by callers: it stays a Literal"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "symbolon.typed"
+path = "tests/unit/anytomd/api/test_verbs_convert.py"
+reach = "pragma"
+reason = "the test proves the runtime rejects a wrong type, so it must pass one"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "symbolon.typed"
+path = "tests/unit/anytomd/models/shared/test_specs.py"
+reach = "pragma"
+reason = "the test proves the runtime rejects a wrong type, so it must pass one"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "symbolon.typed"
+path = "tests/unit/anytomd/models/shared/test_documents.py"
+reach = "pragma"
+reason = "the test proves the runtime rejects a wrong type, so it must pass one"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "symbolon.typed"
+path = "tests/unit/anytomd/providers/adapters/document/convert/test_native.py"
+reach = "pragma"
+reason = "the test proves the runtime rejects a wrong type, so it must pass one"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "elenchos.no-ghost-skip"
+path = "tests/integration/test_ocr.py"
+reason = "platform skips: the Intel-macOS wheel carries no Rust OCR, and ldd exists only on Linux"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "elenchos.no-ghost-skip"
+path = "tests/unit/anytomd/api/test_verbs_convert.py"
+reason = "platform-bound file-system behaviour: undecodable names are Linux-only, directory errors differ on Windows"
+approved = "damien (02/12, edamlabs audit)"
+
+[[tool.law.exception]]
+rule = "ost.tests-mirror-src"
+path = "tests/unit/anytomd/test_package.py"
+reason = "tests the declared __init__ surface, which has no module to mirror"
+approved = "damien (02/12, edamlabs audit)"
+
 [tool.coverage.run]
 source_pkgs = ["anytomd"]
 branch = true
@@ -152,3 +223,14 @@ fail_under = 100
 show_missing = true
 skip_covered = false
 exclude_also = ["if TYPE_CHECKING:", "@overload"]
+
+[tool.law]
+catalog = ["eager", "rust/eager"]
+roots = ["src", "tests", "tools"]
+
+### The public function API is the library's door, and its settings clusters name what they configure.
+[tool.law.profiles.api]
+categories = ["verbs"]
+
+[tool.law.profiles.config]
+categories = ["ocr", "vision"]

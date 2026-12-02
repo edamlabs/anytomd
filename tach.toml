@@ -1,6 +1,6 @@
 #  tach · architectural import contracts (Rust-backed) · CI: `tach check` (make arch)
-#  Layers: infra (contracts) ← backends (engines) ← logic (use cases) ← anytomd (public surface).
-#  Optional backends are loaded by name in backends.registry, outside the static graph.
+#  Layers: models ← ports ← providers ← engines ← logic ← api (the composition root, the public surface).
+#  Optional providers are loaded by name in engines.registry, outside the static graph.
 
 source_roots = ["src"]
 
@@ -17,92 +17,128 @@ unused_ignore_directives = "error"
 
 [[modules]]
 path = "anytomd"
-depends_on = ["anytomd._native", "anytomd.infra.documents", "anytomd.infra.errors", "anytomd.infra.specs", "anytomd.infra.warnings", "anytomd.logic.api"]
+depends_on = ["anytomd.models.shared.warnings", "anytomd.infra.errors", "anytomd._native", "anytomd.api.verbs", "anytomd.models.shared.documents", "anytomd.models.shared.specs"]
 
 [[modules]]
 path = "anytomd._native"
 depends_on = []
 
 [[modules]]
+path = "anytomd.api.verbs"
+depends_on = ["anytomd.infra.config.ocr", "anytomd.logic.conversion.conversion", "anytomd.logic.description.description", "anytomd.models.shared.documents", "anytomd.models.shared.specs", "anytomd.logic.detection.detection", "anytomd.logic.readiness.readiness", "anytomd.logic.sources.sources", "anytomd.providers.adapters.document.convert.native", "anytomd.engines.registry"]
+
+[[modules]]
+path = "anytomd.engines.registry"
+depends_on = ["anytomd.ports.providers.document", "anytomd.infra.logger", "anytomd.models.shared.specs", "anytomd.ports.providers.model", "anytomd.infra.errors"]
+
+[[modules]]
+path = "anytomd.infra.config.ocr"
+depends_on = ["anytomd.models.shared.specs"]
+
+[[modules]]
+path = "anytomd.infra.config.vision"
+depends_on = ["anytomd.models.shared.specs"]
+
+[[modules]]
 path = "anytomd.infra.errors"
 depends_on = []
 
 [[modules]]
-path = "anytomd.infra.warnings"
+path = "anytomd.infra.logger"
 depends_on = []
 
 [[modules]]
-path = "anytomd.infra.documents"
-depends_on = ["anytomd.infra.warnings"]
+path = "anytomd.logic.conversion.conversion"
+depends_on = ["anytomd.infra.logger", "anytomd.models.shared.specs", "anytomd.logic.conversion.fallback", "anytomd.logic.conversion.ports", "anytomd.models.shared.warnings", "anytomd.logic.sources.sources", "anytomd.models.logic", "anytomd.models.shared.documents", "anytomd.infra.errors"]
 
 [[modules]]
-path = "anytomd.infra.specs"
+path = "anytomd.logic.conversion.fallback"
+depends_on = ["anytomd.models.shared.warnings", "anytomd.logic.conversion.ports", "anytomd.infra.errors", "anytomd.models.logic", "anytomd.infra.logger", "anytomd.models.shared.recognition"]
+
+[[modules]]
+path = "anytomd.logic.conversion.ports"
+depends_on = ["anytomd.models.shared.specs", "anytomd.ports.providers.document", "anytomd.models.shared.documents", "anytomd.models.shared.recognition"]
+
+[[modules]]
+path = "anytomd.logic.description.description"
+depends_on = ["anytomd.logic.sources.sources", "anytomd.logic.description.ports", "anytomd.models.shared.documents", "anytomd.models.shared.specs", "anytomd.models.logic", "anytomd.infra.errors", "anytomd.infra.logger"]
+
+[[modules]]
+path = "anytomd.logic.description.ports"
+depends_on = ["anytomd.logic.conversion.ports", "anytomd.models.shared.specs"]
+
+[[modules]]
+path = "anytomd.logic.detection.detection"
+depends_on = ["anytomd.logic.sources.ports", "anytomd.logic.sources.sources"]
+
+[[modules]]
+path = "anytomd.logic.readiness.bank"
 depends_on = []
 
 [[modules]]
-path = "anytomd.infra.formats"
+path = "anytomd.logic.readiness.ports"
 depends_on = []
 
 [[modules]]
-path = "anytomd.infra.routes"
+path = "anytomd.logic.readiness.readiness"
+depends_on = ["anytomd.models.shared.specs", "anytomd.infra.config.ocr", "anytomd.logic.readiness.bank", "anytomd.logic.readiness.ports"]
+
+[[modules]]
+path = "anytomd.logic.sources.ports"
 depends_on = []
 
 [[modules]]
-path = "anytomd.config.ocr"
-depends_on = ["anytomd.infra.specs"]
+path = "anytomd.logic.sources.sources"
+depends_on = ["anytomd.infra.errors", "anytomd.logic.sources.ports"]
 
 [[modules]]
-path = "anytomd.config.vision"
-depends_on = ["anytomd.infra.specs"]
+path = "anytomd.models.logic"
+depends_on = []
 
 [[modules]]
-path = "anytomd.backends.base"
-depends_on = ["anytomd.infra.documents", "anytomd.infra.warnings"]
+path = "anytomd.models.providers.base"
+depends_on = []
 
 [[modules]]
-path = "anytomd.backends.native"
-depends_on = ["anytomd._native", "anytomd.infra.documents", "anytomd.infra.specs", "anytomd.infra.warnings"]
+path = "anytomd.models.shared.documents"
+depends_on = ["anytomd.models.shared.warnings"]
 
 [[modules]]
-path = "anytomd.backends.liteparse"
-depends_on = ["anytomd.backends.base", "anytomd.infra.documents", "anytomd.infra.errors", "anytomd.infra.specs", "anytomd.infra.warnings"]
+path = "anytomd.models.shared.recognition"
+depends_on = ["anytomd.models.shared.warnings"]
 
 [[modules]]
-path = "anytomd.backends.openai"
-depends_on = ["anytomd.infra.errors", "anytomd.infra.specs"]
+path = "anytomd.models.shared.specs"
+depends_on = []
 
 [[modules]]
-path = "anytomd.backends.oar"
-depends_on = ["anytomd._native", "anytomd.backends.base", "anytomd.infra.specs", "anytomd.infra.warnings"]
+path = "anytomd.models.shared.warnings"
+depends_on = []
 
 [[modules]]
-path = "anytomd.backends.registry"
-depends_on = ["anytomd.backends.base", "anytomd.backends.oar", "anytomd.infra.errors", "anytomd.infra.specs"]
+path = "anytomd.ports.providers.base"
+depends_on = ["anytomd.models.providers.base"]
 
 [[modules]]
-path = "anytomd.logic.sources"
-depends_on = ["anytomd.backends.native", "anytomd.infra.errors"]
+path = "anytomd.ports.providers.document"
+depends_on = ["anytomd.models.shared.recognition", "anytomd.models.shared.documents", "anytomd.models.shared.specs", "anytomd.ports.providers.base"]
 
 [[modules]]
-path = "anytomd.logic.fallback"
-depends_on = ["anytomd.backends.base", "anytomd.infra.errors", "anytomd.infra.formats", "anytomd.infra.warnings"]
+path = "anytomd.ports.providers.model"
+depends_on = ["anytomd.ports.providers.base"]
 
 [[modules]]
-path = "anytomd.logic.conversion"
-depends_on = ["anytomd.backends.base", "anytomd.backends.native", "anytomd.backends.registry", "anytomd.infra.documents", "anytomd.infra.errors", "anytomd.infra.formats", "anytomd.infra.routes", "anytomd.infra.specs", "anytomd.infra.warnings", "anytomd.logic.fallback", "anytomd.logic.sources"]
+path = "anytomd.providers.adapters.document.convert.native"
+depends_on = ["anytomd.models.shared.specs", "anytomd.models.shared.documents", "anytomd.models.shared.warnings", "anytomd.ports.providers.document", "anytomd.models.providers.base", "anytomd._native"]
 
 [[modules]]
-path = "anytomd.logic.ocrreadiness"
-depends_on = ["anytomd.backends.oar", "anytomd.backends.registry", "anytomd.config.ocr", "anytomd.infra.specs"]
+path = "anytomd.providers.adapters.document.ocr.oar"
+depends_on = ["anytomd.models.shared.specs", "anytomd.ports.providers.document", "anytomd.models.shared.warnings", "anytomd.infra.logger", "anytomd.models.providers.base", "anytomd._native", "anytomd.models.shared.recognition"]
 
 [[modules]]
-path = "anytomd.logic.detection"
-depends_on = ["anytomd.backends.native", "anytomd.logic.sources"]
+path = "anytomd.providers.adapters.document.parse.liteparse"
+depends_on = ["anytomd.models.providers.base", "anytomd.models.shared.warnings", "anytomd.ports.providers.document", "anytomd.models.shared.documents", "anytomd.infra.logger", "anytomd.models.shared.specs", "anytomd.infra.errors", "anytomd.models.shared.recognition"]
 
 [[modules]]
-path = "anytomd.logic.description"
-depends_on = ["anytomd.backends.registry", "anytomd.infra.documents", "anytomd.infra.errors", "anytomd.infra.formats", "anytomd.infra.specs", "anytomd.logic.sources"]
-
-[[modules]]
-path = "anytomd.logic.api"
-depends_on = ["anytomd.config.ocr", "anytomd.infra.documents", "anytomd.infra.specs", "anytomd.logic.conversion", "anytomd.logic.description", "anytomd.logic.detection", "anytomd.logic.ocrreadiness", "anytomd.logic.sources"]
+path = "anytomd.providers.drivers.model.vision.openai"
+depends_on = ["anytomd.models.providers.base", "anytomd.infra.errors", "anytomd.ports.providers.model", "anytomd.models.shared.specs"]

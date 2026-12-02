@@ -223,7 +223,7 @@ import logging
 
 logging.basicConfig(level=logging.DEBUG)
 ad.convert("cat.png")
-# DEBUG:anytomd.logic.conversion:converting cat.png as 'png' through the image route
-# DEBUG:anytomd.backends.registry:vision fallback on with 'gpt-4.1-mini'
-# DEBUG:anytomd.logic.fallback:standalone image: ocr found nothing
+# DEBUG:anytomd:converting cat.png as 'png' through the image route
+# DEBUG:anytomd:vision fallback on with 'gpt-4.1-mini'
+# DEBUG:anytomd:standalone image: ocr found nothing
 ```
