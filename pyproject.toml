@@ -49,7 +49,7 @@ lint = [
     "tach>=0.35.3",
     "validate-pyproject[all]>=0.27",
     "zizmor>=1.33.1",
-    "e-law[python]>=0.5.8",
+    "e-law[python]>=0.6.0",
 ]
 test = [
     "pytest>=9.2.0",
@@ -227,6 +227,7 @@ exclude_also = ["if TYPE_CHECKING:", "@overload"]
 [tool.law]
 catalog = ["eager", "rust/eager"]
 roots = ["src", "tests", "tools"]
+category = "library"
 
 ### The public function API is the library's door, and its settings clusters name what they configure.
 [tool.law.profiles.api]
