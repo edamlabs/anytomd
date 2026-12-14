@@ -101,7 +101,7 @@ requires-dist = [
     { name = "liteparse", marker = "extra == 'ocr'", specifier = ">=2.21" },
     { name = "liteparse", marker = "extra == 'pdf'", specifier = ">=2.21" },
     { name = "openai", marker = "extra == 'vlm'", specifier = ">=3.31" },
-    { name = "pydantic-settings", marker = "extra == 'vlm'", specifier = ">=2.11" },
+    { name = "pydantic-settings", marker = "extra == 'vlm'", specifier = ">=2.16.4" },
 ]
 provides-extras = ["ocr", "pdf", "vlm", "full"]
 
