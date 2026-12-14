@@ -27,7 +27,7 @@ classifiers = [
 [project.optional-dependencies]
 ocr = ["liteparse>=2.21"]
 pdf = ["liteparse>=2.21"]
-vlm = ["openai>=3.31", "pydantic-settings>=2.11"]
+vlm = ["openai>=3.31", "pydantic-settings>=2.16.4"]
 full = ["anytomd[ocr,pdf,vlm]"]
 
 [project.urls]
